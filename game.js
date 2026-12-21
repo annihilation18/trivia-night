@@ -10,6 +10,7 @@ const SHAPES=[
 const AV=['#ff5b4f','#f29e00','#14b3c7','#ff6fb5','#18c98a','#3d5afe','#e8612c','#0f9bd7','#c1477d','#6c8a12'];
 const CATS={general_knowledge:'General knowledge',music:'Music',sport_and_leisure:'Sport & leisure',film_and_tv:'Film & TV',arts_and_literature:'Arts & literature',history:'History',society_and_culture:'Society & culture',science:'Science',geography:'Geography',food_and_drink:'Food & drink'};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+const ss={get:k=>{try{return sessionStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch{}}};
 const rid=()=>Math.random().toString(36).slice(2,10);
 const SITE=location.origin+location.pathname;
 
@@ -156,7 +157,7 @@ function viewFor(id){
 }
 function broadcast(){
  if(!H)return;
- try{ls.set('tn_host',JSON.stringify(H))}catch{}
+ try{ss.set('tn_host',JSON.stringify(H))}catch{}
  for(const {conn,pid:p} of conns.values())if(p&&conn.open){try{conn.send({t:'view',v:viewFor(p)})}catch{}}
  view=viewFor(pid);render();
 }
@@ -261,7 +262,7 @@ $('joinBtn').onclick=()=>{const name=needName();if(!name)return;const c=$('codeI
 $('startBtn').onclick=()=>{if(!H||H.status!=='lobby')return;H.status='question';H.qi=0;H.qAt=now();broadcast()};
 $('nextBtn').onclick=()=>{if(H)advance()};
 function leave(){
- if(H){ls.set('tn_host',null);for(const {conn} of conns.values())try{conn.close()}catch{};conns.clear();H=null}
+ if(H){ss.set('tn_host',null);for(const {conn} of conns.values())try{conn.close()}catch{};conns.clear();H=null}
  try{peer?.destroy()}catch{};peer=null;hostConn=null;view=null;code=null;seenQi=-1;revealSeen=0;
  try{history.replaceState(null,'',location.pathname+location.search)}catch{}
  status('Ready');$('joinBtn').disabled=false;show('home');
@@ -278,8 +279,8 @@ function setHash(c){try{history.replaceState(null,'','#'+c)}catch{location.hash=
 /* ---------- boot ---------- */
 window.addEventListener('beforeunload',e=>{if(H&&H.status!=='over'){e.preventDefault();e.returnValue=''}});
 fetch('questions.json').then(r=>r.json()).then(b=>{bank=b;
- const saved=ls.get('tn_host');           // host refreshed mid-game: pick the match back up
- if(saved){try{const g=JSON.parse(saved);if(g.status!=='over'&&(!hashCode||hashCode===g.code)){for(const p of Object.values(g.players))p.online=p.id===g.hostId;startHosting(g,true);return}}catch{}ls.set('tn_host',null)}
+ const saved=ss.get('tn_host');           // host refreshed mid-game: pick the match back up
+ if(saved){try{const g=JSON.parse(saved);if(g.status!=='over'&&(!hashCode||hashCode===g.code)){for(const p of Object.values(g.players))p.online=p.id===g.hostId;startHosting(g,true);return}}catch{}ss.set('tn_host',null)}
  if(hashCode&&ls.get('tn_pid_'+hashCode)&&$('nameIn').value.trim())joinMatch(hashCode,$('nameIn').value.trim());
 }).catch(()=>{$('homeErr').textContent='Could not load the questions — refresh the page.'});
 status('Ready');
