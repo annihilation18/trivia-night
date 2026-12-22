@@ -267,7 +267,7 @@ function joinMatch(c,name){
   if(m.t==='err'){const msg=String(m.msg||'');leave();tab(false);$('homeErr').textContent=msg;return}
   if(m.t!=='view'||!m.v||(m.v.seq||0)<lastSeq)return;
   lastSeq=m.v.seq||0;lastAt=Date.now();
-  if(!gotView){gotView=true;$('homeErr').textContent='';$('joinBtn').disabled=false}
+  if(!gotView){gotView=true;$('homeErr').textContent='';$('joinBtn').disabled=false;status('Connected')}
   if(view&&m.v.qi!==view.qi)sending=false;
   if(m.v.status!=='question'||m.v.qi!==pendingAns?.qi||m.v.mine!=null)pendingAns=null;
   if(m.v.status==='lobby'&&view?.status==='over'){seenQi=-1;revealSeen=0}
